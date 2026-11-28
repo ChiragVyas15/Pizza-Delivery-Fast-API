@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FORNO VIVO — Wood-Fired Pizza Delivery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Ambient Animated Wood-Fired Backdrop -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="glow-orb orb-ember"></div>
+      <div class="glow-orb orb-saffron"></div>
+      <div class="glow-orb orb-basil"></div>
+      <div class="grain-overlay"></div>
+      <div class="floating-sparks">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <canvas id="emberCanvas" class="ember-canvas" aria-hidden="true"></canvas>
+
+    <!-- Sticky Glass Navbar -->
+    <header class="navbar">
+      <div class="nav-inner">
+        <a href="#" class="brand" id="brandHomeLink">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="18" fill="url(#brandCrust)" />
+              <circle cx="20" cy="20" r="14" fill="#d9381e" />
+              <circle cx="20" cy="20" r="12" fill="#ffd97d" />
+              <circle cx="15" cy="16" r="2.6" fill="#b91c1c" />
+              <circle cx="24" cy="15" r="2.4" fill="#b91c1c" />
+              <circle cx="21" cy="24" r="2.8" fill="#b91c1c" />
+              <path d="M14 23c2-2 4-1 5 1-2 1-4 1-5-1z" fill="#15803d" />
+              <defs>
+                <linearGradient id="brandCrust" x1="2" y1="2" x2="38" y2="38">
+                  <stop stop-color="#f59e0b" />
+                  <stop offset="1" stop-color="#b45309" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>FORNO VIVO</strong>
+            <small>Wood-Fired Kitchen</small>
+          </span>
+        </a>
+
+        <nav class="nav-tabs" id="navTabs" aria-label="Primary navigation">
+          <div class="nav-indicator" id="navIndicator"></div>
+          <button class="nav-tab is-active" data-view="studio" id="tabBtnStudio" type="button">
+            <span>Order Studio</span>
+          </button>
+          <button class="nav-tab" data-view="orders" id="tabBtnOrders" type="button">
+            <span>My Orders</span>
+          </button>
+          <button class="nav-tab is-hidden" data-view="staff" id="tabBtnStaff" type="button">
+            <span>Kitchen Staff</span>
+            <span class="staff-pip">LIVE</span>
+          </button>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="api-pill" id="apiStatusBtn" type="button" title="Configure FastAPI Backend URL">
+            <span class="status-dot" id="apiStatusDot"></span>
+            <span id="apiStatusLabel">Checking API...</span>
+          </button>
+
+          <div class="auth-guest" id="authGuestActions">
+            <button class="btn btn-ghost btn-sm" id="openLoginBtn" type="button">Sign In</button>
+            <button class="btn btn-primary btn-sm" id="openSignupBtn" type="button">Create Account</button>
+          </div>
+
+          <div class="auth-user is-hidden" id="authUserActions">
+            <div class="user-chip">
+              <span class="user-avatar" id="userAvatar">C</span>
+              <div class="user-meta">
+                <strong id="userDisplayName">chef</strong>
+                <span class="role-badge" id="userRoleBadge">Customer</span>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-icon" id="refreshTokenBtn" type="button" title="Refresh JWT Token">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+            </button>
+            <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ==================== VIEW 1: ORDER STUDIO ==================== -->
+      <section class="view-section is-active" id="viewStudio">
+        <div class="hero-strip reveal-up">
+          <div class="hero-copy">
+            <span class="eyebrow">
+              <span class="pulse-flame"></span>
+              485°C Oak-Fired Stone Deck • 25 Min Express Delivery
+            </span>
+            <h1>Craft Your Hot Neapolitan Pie in Seconds.</h1>
+            <p>
+              Select your hand-stretched crust size, dial in your box count, and send your order
+              straight to our live FastAPI kitchen queue with real-time status tracking.
+            </p>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <span class="metric-val">485°C</span>
+              <span class="metric-lbl">Brick Oven</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val">72h</span>
+              <span class="metric-lbl">Cold Ferment</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val">JWT</span>
+              <span class="metric-lbl">Secured API</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left: Animated Live SVG Pizza Stage -->
+          <div class="glass-card pizza-stage-card reveal-up" style="--delay: 80ms">
+            <div class="stage-top">
+              <span class="mono-tag" id="pizzaSizeBadge">MEDIUM • 12" ARTISAN</span>
+              <span class="qty-pill" id="pizzaQtyBadge">2 × BOXES</span>
+            </div>
+
+            <div class="pizza-stage" id="pizzaStage">
+              <div class="oven-halo"></div>
+              <div class="steam-layer" aria-hidden="true">
+                <span class="steam s1"></span>
+                <span class="steam s2"></span>
+                <span class="steam s3"></span>
+              </div>
+
+              <div class="pizza-svg-wrap size-MEDIUM" id="pizzaSvgWrap">
+                <svg class="pizza-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="crustGrad" cx="50%" cy="45%" r="55%">
+                      <stop offset="68%" stop-color="#e59a47" />
+                      <stop offset="88%" stop-color="#c97428" />
+                      <stop offset="100%" stop-color="#8b4212" />
+                    </radialGradient>
+                    <radialGradient id="sauceGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#dc2626" />
+                      <stop offset="100%" stop-color="#991b1b" />
+                    </radialGradient>
+                    <radialGradient id="cheeseGrad" cx="45%" cy="40%" r="60%">
+                      <stop offset="0%" stop-color="#fffbeb" />
+                      <stop offset="70%" stop-color="#fde68a" />
+                      <stop offset="100%" stop-color="#f59e0b" />
+                    </radialGradient>
+                    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000" flood-opacity="0.55" />
+                    </filter>
+                  </defs>
+
+                  <!-- Serving Peel / Board -->
+                  <circle cx="160" cy="160" r="144" fill="#1e1714" stroke="rgba(255,180,100,0.18)" stroke-width="2" filter="url(#softShadow)" />
+                  <circle cx="160" cy="160" r="136" stroke="rgba(255,255,255,0.05)" stroke-dasharray="6 8" stroke-width="1.5" />
+
+                  <!-- Hand-stretched Crust -->
+                  <circle cx="160" cy="160" r="126" fill="url(#crustGrad)" />
+                  <!-- Wood-fired Char Blisters -->
+                  <g class="crust-chars" fill="#4a1e08" opacity="0.68">
+                    <ellipse cx="78" cy="82" rx="10" ry="5" transform="rotate(-35 78 82)" />
+                    <ellipse cx="235" cy="76" rx="12" ry="6" transform="rotate(32 235 76)" />
+                    <ellipse cx="268" cy="182" rx="9" ry="5" transform="rotate(75 268 182)" />
+                    <ellipse cx="195" cy="271" rx="11" ry="5" transform="rotate(-18 195 271)" />
+                    <ellipse cx="76" cy="236" rx="10" ry="6" transform="rotate(42 76 236)" />
+                    <ellipse cx="48" cy="148" rx="8" ry="4" transform="rotate(-72 48 148)" />
+                  </g>
+
+                  <!-- San Marzano Tomato Base -->
+                  <circle cx="160" cy="160" r="106" fill="url(#sauceGrad)" />
+
+                  <!-- Melted Fior di Latte Mozzarella -->
+                  <g class="cheese-layer">
+                    <circle cx="160" cy="160" r="97" fill="url(#cheeseGrad)" opacity="0.94" />
+                    <circle cx="122" cy="116" r="24" fill="#fffbeb" opacity="0.7" />
+                    <circle cx="196" cy="126" r="22" fill="#fffbeb" opacity="0.65" />
+                    <circle cx="145" cy="198" r="26" fill="#fffbeb" opacity="0.68" />
+                    <circle cx="204" cy="192" r="20" fill="#fffbeb" opacity="0.62" />
+                  </g>
+
+                  <!-- Slice Cut Guides -->
+                  <g stroke="rgba(146, 64, 14, 0.25)" stroke-width="1.5">
+                    <line x1="160" y1="54" x2="160" y2="266" />
+                    <line x1="54" y1="160" x2="266" y2="160" />
+                    <line x1="85" y1="85" x2="235" y2="235" />
+                    <line x1="235" y1="85" x2="85" y2="235" />
+                  </g>
+
+                  <!-- Pepperoni Slices (Animated Pop) -->
+                  <g class="toppings-pepperoni">
+                    <g class="pep" style="--d:0ms"><circle cx="126" cy="108" r="14" fill="#b91c1c" /><circle cx="126" cy="108" r="11" fill="#dc2626" /><circle cx="122" cy="105" r="2" fill="#fca5a5" opacity="0.55" /><circle cx="130" cy="111" r="1.8" fill="#fca5a5" opacity="0.5" /></g>
+                    <g class="pep" style="--d:60ms"><circle cx="192" cy="106" r="15" fill="#b91c1c" /><circle cx="192" cy="106" r="12" fill="#dc2626" /><circle cx="188" cy="103" r="2" fill="#fca5a5" opacity="0.55" /></g>
+                    <g class="pep" style="--d:120ms"><circle cx="216" cy="162" r="14" fill="#b91c1c" /><circle cx="216" cy="162" r="11" fill="#dc2626" /><circle cx="213" cy="158" r="2" fill="#fca5a5" opacity="0.55" /></g>
+                    <g class="pep" style="--d:180ms"><circle cx="188" cy="214" r="15" fill="#b91c1c" /><circle cx="188" cy="214" r="12" fill="#dc2626" /><circle cx="185" cy="210" r="2" fill="#fca5a5" opacity="0.55" /></g>
+                    <g class="pep" style="--d:240ms"><circle cx="126" cy="212" r="14" fill="#b91c1c" /><circle cx="126" cy="212" r="11" fill="#dc2626" /><circle cx="123" cy="208" r="2" fill="#fca5a5" opacity="0.55" /></g>
+                    <g class="pep" style="--d:300ms"><circle cx="102" cy="158" r="15" fill="#b91c1c" /><circle cx="102" cy="158" r="12" fill="#dc2626" /><circle cx="98" cy="154" r="2" fill="#fca5a5" opacity="0.55" /></g>
+                    <g class="pep" style="--d:360ms"><circle cx="160" cy="160" r="15" fill="#b91c1c" /><circle cx="160" cy="160" r="12" fill="#dc2626" /><circle cx="156" cy="156" r="2.2" fill="#fca5a5" opacity="0.55" /></g>
+                  </g>
+
+                  <!-- Fresh Sweet Basil Leaves -->
+                  <g class="toppings-basil">
+                    <path class="leaf" d="M152 126c10-12 24-8 22 4-10 8-20 6-22-4z" fill="#16a34a" />
+                    <path class="leaf" d="M114 176c-12-8-14-22-2-24 10 8 10 18 2 24z" fill="#15803d" />
+                    <path class="leaf" d="M204 186c12 4 18 16 8 24-12-2-14-14-8-24z" fill="#16a34a" />
+                    <path class="leaf" d="M158 226c-8 10-20 10-22-2 10-8 18-6 22 2z" fill="#22c55e" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stage-footer">
+              <div class="price-ticker">
+                <span class="ticker-label">Estimated Total</span>
+                <strong class="ticker-value" id="pizzaPriceTicker">$30.00</strong>
+              </div>
+              <span class="delivery-tag">Free Hot Delivery</span>
+            </div>
+          </div>
+
+          <!-- Right: Order Builder Controls -->
+          <div class="glass-card builder-card reveal-up" style="--delay: 140ms">
+            <div class="card-head">
+              <h2>Configure Your Order</h2>
+              <p>Mapped directly to your FastAPI <code>OrderModel</code> schema</p>
+            </div>
+
+            <div class="form-block">
+              <label class="block-label">1. Choose Pizza Size</label>
+              <div class="size-grid" id="sizeCardsGrid">
+                <button type="button" class="size-card" data-size="SMALL">
+                  <span class="size-title">Small</span>
+                  <span class="size-spec">10" • 6 Slices</span>
+                  <strong class="size-price">$11</strong>
+                </button>
+                <button type="button" class="size-card is-selected" data-size="MEDIUM">
+                  <span class="size-badge">Popular</span>
+                  <span class="size-title">Medium</span>
+                  <span class="size-spec">12" • 8 Slices</span>
+                  <strong class="size-price">$15</strong>
+                </button>
+                <button type="button" class="size-card" data-size="LARGE">
+                  <span class="size-title">Large</span>
+                  <span class="size-spec">14" • 10 Slices</span>
+                  <strong class="size-price">$19</strong>
+                </button>
+                <button type="button" class="size-card" data-size="EXTRA_LARGE">
+                  <span class="size-title">Extra Large</span>
+                  <span class="size-spec">16" • 12 Slices</span>
+                  <strong class="size-price">$24</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-block">
+              <label class="block-label">2. Quantity</label>
+              <div class="qty-row">
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" id="qtyMinusBtn" aria-label="Decrease quantity">−</button>
+                  <span class="qty-display" id="qtyValue">2</span>
+                  <button type="button" class="qty-btn" id="qtyPlusBtn" aria-label="Increase quantity">+</button>
+                </div>
+                <div class="qty-quick" id="qtyQuickPicks">
+                  <button type="button" class="chip-btn" data-qty="1">1</button>
+                  <button type="button" class="chip-btn is-active" data-qty="2">2</button>
+                  <button type="button" class="chip-btn" data-qty="4">4</button>
+                  <button type="button" class="chip-btn" data-qty="6">6</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-line">
+                <span>Selected Size</span>
+                <strong id="summarySizeLabel">MEDIUM (12")</strong>
+              </div>
+              <div class="summary-line">
+                <span>Price per Pizza</span>
+                <strong id="summaryUnitPrice">$15.00</strong>
+              </div>
+              <div class="summary-line">
+                <span>Quantity</span>
+                <strong id="summaryQtyLabel">2</strong>
+              </div>
+              <div class="summary-divider"></div>
+              <div class="summary-line summary-total">
+                <span>Order Total</span>
+                <strong id="summaryTotalPrice">$30.00</strong>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-glow" id="placeOrderBtn">
+              <span class="btn-shine"></span>
+              <span>Fire Up My Order</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+
+            <div class="order-success-banner is-hidden" id="orderSuccessBanner">
+              <div>
+                <strong>Order Sent to the Brick Oven!</strong>
+                <p id="orderSuccessDetails">Order #1 is now pending.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="viewMyOrdersFromBanner">
+                Track Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: MY ORDERS ==================== -->
+      <section class="view-section" id="viewOrders">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Live Order Tracker</span>
+            <h2>My Pizza Orders</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshMyOrdersBtn">
+            Refresh Orders
+          </button>
+        </div>
+
+        <div class="stats-row">
+          <div class="glass-card stat-tile">
+            <span class="stat-label">Total Orders</span>
+            <strong class="stat-num" id="statMyTotal">0</strong>
+          </div>
+          <div class="glass-card stat-tile">
+            <span class="stat-label">In Oven / Pending</span>
+            <strong class="stat-num accent-amber" id="statMyActive">0</strong>
+          </div>
+          <div class="glass-card stat-tile">
+            <span class="stat-label">Delivered / Done</span>
+            <strong class="stat-num accent-green" id="statMyDone">0</strong>
+          </div>
+        </div>
+
+        <div class="toolbar glass-card">
+          <div class="filter-pills" id="myStatusFilters">
+            <button type="button" class="filter-pill is-active" data-status="ALL">All</button>
+            <button type="button" class="filter-pill" data-status="pending">Pending</button>
+            <button type="button" class="filter-pill" data-status="in_progress">In Progress</button>
+            <button type="button" class="filter-pill" data-status="completed">Completed</button>
+            <button type="button" class="filter-pill" data-status="cancelled">Cancelled</button>
+          </div>
+          <div class="search-box">
+            <input
+              type="number"
+              min="1"
+              id="myOrderSearchInput"
+              placeholder="Lookup Order ID..."
+              aria-label="Lookup Order ID"
+            />
+            <button type="button" class="btn btn-primary btn-sm" id="myOrderSearchBtn">Find</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="myOrderResetBtn">All</button>
+          </div>
+        </div>
+
+        <div class="orders-grid" id="myOrdersContainer"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: KITCHEN STAFF ==================== -->
+      <section class="view-section" id="viewStaff">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Superuser Control Plane</span>
+            <h2>Kitchen Staff Command Center</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshStaffOrdersBtn">
+            Sync Kitchen Queue
+          </button>
+        </div>
+
+        <div class="glass-card empty-state is-hidden" id="staffGateNotice">
+          <h3>Staff Access Required</h3>
+          <p>Sign in with an account where <code>is_staff = true</code> to manage all customer orders.</p>
+        </div>
+
+        <div id="staffDashboard">
+          <div class="stats-row four-cols">
+            <div class="glass-card stat-tile">
+              <span class="stat-label">Pending Queue</span>
+              <strong class="stat-num accent-amber" id="staffStatPending">0</strong>
+            </div>
+            <div class="glass-card stat-tile">
+              <span class="stat-label">Baking Now</span>
+              <strong class="stat-num accent-sky" id="staffStatProgress">0</strong>
+            </div>
+            <div class="glass-card stat-tile">
+              <span class="stat-label">Completed</span>
+              <strong class="stat-num accent-green" id="staffStatCompleted">0</strong>
+            </div>
+            <div class="glass-card stat-tile">
+              <span class="stat-label">Total Pizzas</span>
+              <strong class="stat-num" id="staffStatTotalPizzas">0</strong>
+            </div>
+          </div>
+
+          <div class="toolbar glass-card">
+            <div class="filter-pills" id="staffStatusFilters">
+              <button type="button" class="filter-pill is-active" data-status="ALL">All</button>
+              <button type="button" class="filter-pill" data-status="pending">Pending</button>
+              <button type="button" class="filter-pill" data-status="in_progress">In Progress</button>
+              <button type="button" class="filter-pill" data-status="completed">Completed</button>
+              <button type="button" class="filter-pill" data-status="cancelled">Cancelled</button>
+            </div>
+            <div class="search-box">
+              <input
+                type="number"
+                min="1"
+                id="staffOrderSearchInput"
+                placeholder="Inspect Order ID..."
+                aria-label="Inspect Order ID"
+              />
+              <button type="button" class="btn btn-primary btn-sm" id="staffOrderSearchBtn">Inspect</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="staffOrderResetBtn">All</button>
+            </div>
+          </div>
+
+          <div class="orders-grid" id="staffOrdersContainer"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== AUTH MODAL ==================== -->
+    <div class="modal-backdrop is-hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-card glass-card">
+        <button type="button" class="modal-close" id="closeAuthModalBtn" aria-label="Close modal">×</button>
+        <div class="modal-header">
+          <span class="eyebrow">JWT Authentication</span>
+          <h3 id="authModalTitle">Welcome Back to Forno Vivo</h3>
+        </div>
+
+        <div class="segmented-tabs">
+          <button type="button" class="seg-tab is-active" id="authTabLogin">Sign In</button>
+          <button type="button" class="seg-tab" id="authTabSignup">Create Account</button>
+        </div>
+
+        <form id="authForm" class="modal-form">
+          <div class="field-group">
+            <label for="authUsername">Username</label>
+            <input type="text" id="authUsername" required placeholder="e.g. john_doe" autocomplete="username" />
+          </div>
+
+          <div class="field-group is-hidden" id="authEmailGroup">
+            <label for="authEmail">Email Address</label>
+            <input type="email" id="authEmail" placeholder="john@example.com" autocomplete="email" />
+          </div>
+
+          <div class="field-group">
+            <label for="authPassword">Password</label>
+            <input
+              type="password"
+              id="authPassword"
+              required
+              placeholder="Enter password"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <label class="toggle-row is-hidden" id="authStaffGroup">
+            <input type="checkbox" id="authIsStaff" />
+            <span class="toggle-switch"></span>
+            <span class="toggle-text">
+              <strong>Register as Kitchen Staff (<code>is_staff</code>)</strong>
+              <small>Unlocks the Kitchen Staff dashboard to manage all orders</small>
+            </span>
+          </label>
+
+          <div class="form-error is-hidden" id="authErrorBox"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg" id="authSubmitBtn">Sign In</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== EDIT ORDER MODAL ==================== -->
+    <div class="modal-backdrop is-hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-card glass-card">
+        <button type="button" class="modal-close" id="closeEditModalBtn" aria-label="Close modal">×</button>
+        <div class="modal-header">
+          <span class="eyebrow">Modify Order</span>
+          <h3 id="editModalTitle">Update Order <span class="mono-tag" id="editOrderIdLabel">#1</span></h3>
+        </div>
+
+        <form id="editOrderForm" class="modal-form">
+          <div class="field-group">
+            <label for="editSizeSelect">Pizza Size</label>
+            <select id="editSizeSelect">
+              <option value="SMALL">SMALL — 10" ($11)</option>
+              <option value="MEDIUM">MEDIUM — 12" ($15)</option>
+              <option value="LARGE">LARGE — 14" ($19)</option>
+              <option value="EXTRA_LARGE">EXTRA_LARGE — 16" ($24)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Quantity</label>
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" id="editQtyMinus">−</button>
+              <span class="qty-display" id="editQtyValue">1</span>
+              <button type="button" class="qty-btn" id="editQtyPlus">+</button>
+            </div>
+          </div>
+
+          <div class="summary-box compact">
+            <div class="summary-line">
+              <span>Updated Total</span>
+              <strong id="editTotalPreview">$15.00</strong>
+            </div>
+          </div>
+
+          <div class="form-error is-hidden" id="editErrorBox"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== API SETTINGS MODAL ==================== -->
+    <div class="modal-backdrop is-hidden" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+      <div class="modal-card glass-card">
+        <button type="button" class="modal-close" id="closeApiModalBtn" aria-label="Close modal">×</button>
+        <div class="modal-header">
+          <span class="eyebrow">Backend Connection</span>
+          <h3 id="apiModalTitle">FastAPI Endpoint URL</h3>
+        </div>
+
+        <form id="apiConfigForm" class="modal-form">
+          <div class="field-group">
+            <label for="apiUrlInput">API Base URL</label>
+            <input type="url" id="apiUrlInput" required placeholder="http://127.0.0.1:8000" />
+          </div>
+          <div class="modal-actions-row">
+            <button type="button" class="btn btn-ghost" id="apiResetDefaultBtn">Reset Localhost</button>
+            <button type="submit" class="btn btn-primary">Save &amp; Test</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
